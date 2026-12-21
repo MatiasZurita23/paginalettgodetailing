@@ -90,15 +90,17 @@ details li{margin-bottom:8px}
 .extras .p small{color:var(--g);font-weight:500}
 
 /* portafolio */
-.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
-.ba{position:relative;aspect-ratio:3/4;overflow:hidden;background:#111;--p:50%;user-select:none}
+.works{gap:24px}
+.works .work{flex:0 0 min(340px,80%);scroll-snap-align:start}
+.ba{position:relative;aspect-ratio:3/4;overflow:hidden;touch-action:pan-x pan-y;background:#111;--p:50%;user-select:none}
 .ba .im{position:absolute;inset:0;background:linear-gradient(135deg,#161616,#0a0a0a) center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding:14px;color:var(--g);font-size:.8rem}
 .ba .bf{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
 .ba .tag{position:absolute;top:12px;padding:4px 10px;background:rgba(0,0,0,.7);font-size:.78rem;font-weight:700;z-index:2}
 .ba .t1{left:12px}.ba .t2{right:12px;color:var(--c)}
 .ba .bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:var(--c);z-index:3;pointer-events:none}
-.ba .bar::after{content:"◀ ▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--c);color:var(--k);font-size:.6rem;padding:8px 6px;border-radius:20px;white-space:nowrap}
-.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:4;margin:0}
+.ba .knob{position:absolute;top:50%;left:var(--p);width:64px;height:120px;margin:-60px 0 0 -32px;z-index:4;cursor:ew-resize;touch-action:none;display:grid;place-items:center}
+.ba .knob span{background:var(--c);color:var(--k);font-size:.6rem;padding:9px 7px;border-radius:20px;white-space:nowrap;box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+.ba .knob:focus-visible span{outline:2px solid var(--w)}
 .work h3{font:700 1.3rem var(--h);margin-top:12px}
 
 /* marcas */
@@ -144,7 +146,6 @@ footer a:hover{color:var(--c)}
  .hero-cta{position:static;padding:22px 4% 26px;background:#000}
  .hero-cta .btn{flex:1 1 220px;text-align:center;padding:14px 20px;font-size:1rem}
  .hero-cta .note{flex-basis:100%;background:none;padding:0}
- .works{grid-template-columns:1fr}
  .contact{gap:36px}
  .hours{padding:22px}
  footer .wrap{flex-direction:column;text-align:center;gap:2px}
@@ -239,9 +240,11 @@ footer a:hover{color:var(--c)}
 
 <section id="portafolio" style="background:#050505">
   <div class="wrap">
-    <h2>Portafolio de trabajos</h2>
-    <p class="sub">Arrastra el control para comparar el antes y el después.</p>
-    <div class="works" id="works"></div>
+    <div class="car-head">
+      <div><h2>Portafolio de trabajos</h2><p class="sub">Arrastra el círculo para comparar el antes y el después. Desliza para ver más trabajos.</p></div>
+      <div class="arrows"><button id="wprev" aria-label="Anterior">‹</button><button id="wnext" aria-label="Siguiente">›</button></div>
+    </div>
+    <div class="track works" id="works"></div>
   </div>
 </section>
 
@@ -301,9 +304,10 @@ const SERVICES=[
 ];
 /* Portafolio: ruta de cada foto en before/after. Los espacios del nombre se escriben %20 */
 const WORKS=[
- {t:"Pulido y sellado de ópticos",before:"Foco%20antes.jpeg",after:"Foco%20despues.jpeg"},
- {t:"Detailing Esencial",before:"Antes%20Detailing%20escencial.jpeg",after:"Despues%20Detailing%20Escencial.jpeg"},
- {t:"Interior Full",before:"Antes%20Full%20interior.jpeg",after:"Despues%20Full%20interior.jpeg"}
+ {t:"Pulido y sellado de ópticos",before:["Foco antes.jpeg"],after:["Foco despues.jpeg"]},
+ {t:"Detailing Esencial",before:["Antes Detailing escencial.jpeg"],after:["Despues Detailing Escencial.jpeg"]},
+ {t:"Detailing Premium",before:["antes detailing premium.jpeg","Antes detailing premium.jpeg","antes_detailing_premium.jpeg"],after:["Despues detailing premium.jpeg","Despues_detailing_premium.jpeg"]},
+ {t:"Interior Full",before:["Antes Full interior.jpeg"],after:["Despues Full interior.jpeg"]}
 ];
 /* Marcas: pon la ruta del logo en img (PNG transparente). Si img está vacío, se muestra el nombre */
 const BRANDS=[
@@ -312,7 +316,10 @@ const BRANDS=[
  {n:"Meguiar's",img:"logos/meguiars.png"},
  {n:"Chemical Guys",img:"logos/chemicalguys.png"},
  {n:"Vonixx",img:"logos/vonixx.png"},
- {n:"Motor Clean",img:"logos/motorclean.png"}
+ {n:"Motor Clean",img:"logos/motorclean.png"},
+ {n:"Lake Country",img:["logos/logo_lake_country_1.png","logos/logo lake country 1.png"]},
+ {n:"MaxShine",img:["logos/logo_maxshine_avif_1.webp","logos/logo maxshine avif 1.webp"]},
+ {n:"3M",img:["logos/logo_3m_1.jpg","logos/logo 3m 1.jpg"]}
 ];
 /* ======================= */
 
@@ -328,18 +335,35 @@ const tr=document.getElementById("track");
 document.getElementById("prev").onclick=()=>tr.scrollBy({left:-340,behavior:"smooth"});
 document.getElementById("next").onclick=()=>tr.scrollBy({left:340,behavior:"smooth"});
 
+/* busca la primera ruta que exista (acepta nombres con espacios o guion bajo) */
+const pick=(l,cb)=>{let i=0;(function t(){const m=new Image();m.onload=()=>cb(l[i]);m.onerror=()=>++i<l.length?t():cb(null);m.src=encodeURI(l[i])})()};
 document.getElementById("works").innerHTML=WORKS.map(w=>`
  <div class="work"><div class="ba">
-  <div class="im af" ${w.after?`style="background-image:url('${w.after}')"`:""}>${w.after?"":"Foto del después"}</div>
-  <div class="im bf" ${w.before?`style="background-image:url('${w.before}')"`:""}>${w.before?"":"Foto del antes"}</div>
+  <div class="im af">Foto del después</div>
+  <div class="im bf">Foto del antes</div>
   <span class="tag t1">Antes</span><span class="tag t2">Después</span>
   <div class="bar"></div>
-  <input type="range" min="0" max="100" value="50" aria-label="Comparar antes y después de ${w.t}">
+  <div class="knob" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Comparar antes y después de ${w.t}"><span>◀ ▶</span></div>
  </div><h3>${w.t}</h3></div>`).join("");
-document.querySelectorAll(".ba input").forEach(r=>r.addEventListener("input",()=>r.parentNode.style.setProperty("--p",r.value+"%")));
+document.querySelectorAll("#works .ba").forEach((ba,n)=>{
+ const w=WORKS[n],k=ba.querySelector(".knob");
+ pick([].concat(w.after),u=>{if(u){const e=ba.querySelector(".af");e.textContent="";e.style.backgroundImage=`url("${encodeURI(u)}")`}});
+ pick([].concat(w.before),u=>{if(u){const e=ba.querySelector(".bf");e.textContent="";e.style.backgroundImage=`url("${encodeURI(u)}")`}});
+ const set=v=>{v=Math.max(0,Math.min(100,v));ba.style.setProperty("--p",v+"%");k.setAttribute("aria-valuenow",Math.round(v))};
+ let d=false;
+ k.addEventListener("pointerdown",e=>{d=true;k.setPointerCapture(e.pointerId);e.preventDefault()});
+ k.addEventListener("pointermove",e=>{if(d){const r=ba.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)}});
+ ["pointerup","pointercancel"].forEach(t=>k.addEventListener(t,()=>d=false));
+ k.addEventListener("keydown",e=>{const v=+k.getAttribute("aria-valuenow");if(e.key==="ArrowLeft")set(v-5);if(e.key==="ArrowRight")set(v+5)});
+});
+const wt=document.getElementById("works");
+document.getElementById("wprev").onclick=()=>wt.scrollBy({left:-360,behavior:"smooth"});
+document.getElementById("wnext").onclick=()=>wt.scrollBy({left:360,behavior:"smooth"});
 
-const bi=(b,h)=>`<div class="brand-item"${h?' aria-hidden="true"':''}>${b.img?`<img src="${b.img}" alt="${h?'':b.n}" >`:b.n}</div>`;
-document.getElementById("brands").innerHTML=BRANDS.map(b=>bi(b)).join("")+BRANDS.map(b=>bi(b,1)).join("");
+const brandEl=(b,h)=>{const d=document.createElement("div");d.className="brand-item";if(h)d.setAttribute("aria-hidden","true");d.textContent=b.n;
+ pick([].concat(b.img),u=>{if(u){d.textContent="";const i=document.createElement("img");i.src=encodeURI(u);i.alt=h?"":b.n;d.appendChild(i)}});return d};
+const bt=document.getElementById("brands");
+BRANDS.forEach(b=>bt.appendChild(brandEl(b)));BRANDS.forEach(b=>bt.appendChild(brandEl(b,1)));
 (()=>{const t=document.getElementById("brands"),m=t.parentNode;let x=0,last=performance.now(),paused=false;
  m.addEventListener("mouseenter",()=>paused=true);m.addEventListener("mouseleave",()=>paused=false);
  m.addEventListener("touchstart",()=>paused=true,{passive:true});m.addEventListener("touchend",()=>setTimeout(()=>paused=false,1200));
