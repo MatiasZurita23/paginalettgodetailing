@@ -45,14 +45,13 @@ nav a:hover{color:var(--c)}
  nav a{padding:16px 4%;border-top:1px solid var(--line);font-size:1rem}
 }
 
-/* hero */
-.hero{padding:56px 0 90px;text-align:center;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;left:50%;top:-10%;width:900px;height:520px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(79,176,235,.2),transparent);pointer-events:none}
-.logo{display:block;width:min(360px,76%);height:auto;margin:0 auto;position:relative}
-.hero h1{font:700 clamp(2.6rem,7vw,5rem)/.98 var(--h);max-width:15ch;margin:28px auto 18px;position:relative}
-.hero p{color:var(--g);max-width:46ch;margin:0 auto 30px;position:relative}
-.hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
-.note{margin-top:26px;font-size:.9rem;color:var(--c);position:relative}
+/* hero banner */
+.hero{position:relative;background:#050912;border-bottom:2px solid var(--c)}
+.banner{display:block;width:100%;height:auto}
+.hero-cta{position:absolute;left:5%;bottom:6%;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hero-cta .btn{padding:clamp(10px,1.2vw,15px) clamp(18px,2vw,30px);font-size:clamp(.85rem,1.1vw,1rem)}
+.hero-cta .note{font-size:.85rem;color:var(--c);background:rgba(0,0,0,.65);padding:6px 10px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* carrusel */
 .car-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
@@ -92,7 +91,7 @@ details li{margin-bottom:8px}
 
 /* portafolio */
 .works{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
-.ba{position:relative;aspect-ratio:4/3;overflow:hidden;background:#111;--p:50%;user-select:none}
+.ba{position:relative;aspect-ratio:3/4;overflow:hidden;background:#111;--p:50%;user-select:none}
 .ba .im{position:absolute;inset:0;background:linear-gradient(135deg,#161616,#0a0a0a) center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding:14px;color:var(--g);font-size:.8rem}
 .ba .bf{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
 .ba .tag{position:absolute;top:12px;padding:4px 10px;background:rgba(0,0,0,.7);font-size:.78rem;font-weight:700;z-index:2}
@@ -140,8 +139,9 @@ footer a:hover{color:var(--c)}
  .sub{margin-bottom:28px}
  .car-head{flex-direction:column;align-items:flex-start;gap:0}
  .arrows{display:none}
- .hero{padding:24px 0 64px}
- .hero .cta .btn{flex:1 1 220px;text-align:center}
+ .hero-cta{position:static;padding:22px 4% 26px;background:#000}
+ .hero-cta .btn{flex:1 1 220px;text-align:center;padding:14px 20px;font-size:1rem}
+ .hero-cta .note{flex-basis:100%;background:none;padding:0}
  .works{grid-template-columns:1fr}
  .contact{gap:36px}
  .hours{padding:22px}
@@ -189,15 +189,12 @@ footer a:hover{color:var(--c)}
 
 <main id="inicio">
 <div class="hero">
-  <div class="wrap">
-    <img class="logo" src="logo-lett-go.png" alt="Logo Lett Go Detailing" width="1400" height="602">
-    <h1>Tu vehículo como en sus mejores días</h1>
-    <p>Detailing, corrección de pintura y protección cerámica en Chillán, hechos con productos profesionales.</p>
-    <div class="cta">
-      <a class="btn" href="https://wa.me/56971634710?text=Hola%2C%20quiero%20agendar%20un%20servicio%20en%20Lett%20Go%20Detailing" target="_blank" rel="noopener">Agendar por WhatsApp</a>
-      <a class="btn o" href="#servicios">Ver servicios</a>
-    </div>
-    <p class="note">Atención solo con agenda</p>
+  <h1 class="sr">Lett Go Detailing: tu vehículo como en sus mejores días</h1>
+  <img class="banner" src="Banner%20principal.jpg" alt="Lett Go Detailing, tu vehículo como en sus mejores días. Detailing profesional, corrección de pintura y protección cerámica en Chillán" fetchpriority="high">
+  <div class="hero-cta">
+    <a class="btn" href="https://wa.me/56971634710?text=Hola%2C%20quiero%20agendar%20un%20servicio%20en%20Lett%20Go%20Detailing" target="_blank" rel="noopener">Agendar por WhatsApp</a>
+    <a class="btn o" href="#servicios">Ver servicios</a>
+    <span class="note">Atención solo con agenda</span>
   </div>
 </div>
 
@@ -300,9 +297,9 @@ const SERVICES=[
  {n:"Corrección de Pintura Plus",p:"$179.990"},
  {n:"Corrección de Pintura Signature",p:"$249.990"}
 ];
-/* Portafolio: pon la ruta de cada foto en before/after (ej: "img/trabajo1-antes.jpg") */
+/* Portafolio: ruta de cada foto en before/after. Los espacios del nombre se escriben %20 */
 const WORKS=[
- {t:"Corrección de Pintura",before:"",after:""},
+ {t:"Pulido y sellado de ópticos",before:"Foco%20antes.jpeg",after:"Foco%20despues.jpeg"},
  {t:"Detailing Premium",before:"",after:""},
  {t:"Full Detailing",before:"",after:""}
 ];
