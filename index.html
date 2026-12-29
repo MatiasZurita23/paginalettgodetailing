@@ -160,6 +160,20 @@ footer a:hover{color:var(--c)}
  .hours div{flex-direction:column;gap:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* reseñas */
+#r-list{align-items:stretch}
+.rv{display:flex;flex-direction:column;min-height:300px}
+.rv-head{display:flex;align-items:center;gap:12px}
+.rv-head>div{min-width:0}
+.rv-av{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#1a1a1a;color:var(--c);font:700 1.4rem var(--h)}
+.rv-av img{display:block;width:100%;height:100%;object-fit:cover}
+.rv h3{font-size:1.3rem;overflow-wrap:anywhere}
+.rv h3 .quote{color:var(--w);border:0;margin:0;font-size:inherit}
+.rv small{color:var(--g)}
+.rv .price{margin:14px 0 10px;letter-spacing:2px}
+.rv-text{color:#d6d6d6;font-size:.92rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.rv-text.open{display:block}
+.rv-more{align-self:flex-start;margin-top:auto;padding:10px 0 0;background:none;border:0;color:var(--c);font:700 .9rem var(--b);cursor:pointer}
 </style>
 </head>
 <body>
@@ -386,7 +400,7 @@ document.getElementById("y").textContent=new Date().getFullYear();
 </script>
 <script>
 /* ===== RESEÑAS DE GOOGLE: completa estos dos datos ===== */
-const G_KEY="TU_API_KEY", PLACE_ID="TU_PLACE_ID";
+const G_KEY="AIzaSyCcDx-aLwchQ1chqPKLQlMnFo0hh8DaMnE", PLACE_ID="ChIJD30lUuQpaZYRXvOiqeqr4Xs";
 (()=>{
  if(G_KEY.startsWith("TU_")||PLACE_ID.startsWith("TU_"))return;
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
@@ -400,15 +414,27 @@ const G_KEY="TU_API_KEY", PLACE_ID="TU_PLACE_ID";
    const sum=document.getElementById("r-sum");
    sum.textContent=`★ ${p.rating} de 5 (${p.userRatingCount} reseñas) `;
    sum.append(link("Ver todas en Google Maps",p.googleMapsURI));
+   const list=document.getElementById("r-list");
    p.reviews.forEach(r=>{
-    const c=el("article","card"),a=r.authorAttribution;
-    if(a.photoURI){const i=el("img");i.src=a.photoURI;i.alt="";i.width=i.height=40;i.style.borderRadius="50%";i.referrerPolicy="no-referrer";c.append(i)}
-    const n=el("h3");n.append(a.uri?link(a.displayName,a.uri):a.displayName);
-    c.append(n,el("p","price","★".repeat(Math.round(r.rating))+" · "+(r.relativePublishTimeDescription||"")),el("p","",r.text||""));
-    document.getElementById("r-list").append(c);
+    const c=el("article","card rv"),a=r.authorAttribution||{},name=a.displayName||"Cliente";
+    const head=el("div","rv-head"),av=el("span","rv-av",name.charAt(0).toUpperCase());
+    if(a.photoURI){const i=el("img");i.alt="";i.referrerPolicy="no-referrer";i.onload=()=>av.replaceChildren(i);i.src=a.photoURI}
+    const who=el("div"),n=el("h3");n.append(a.uri?link(name,a.uri):name);
+    who.append(n,el("small","",r.relativePublishTimeDescription||""));
+    head.append(av,who);
+    const k=Math.round(r.rating||0),st=el("p","price","★".repeat(k)+"☆".repeat(5-k));
+    st.setAttribute("aria-label",k+" de 5 estrellas");
+    c.append(head,st,el("p","rv-text",r.text||""));
+    list.append(c);
    });
    (p.attributions||[]).forEach(t=>document.getElementById("r-attr").append(t.provider+" "));
    document.getElementById("resenas").hidden=false;
+   list.querySelectorAll(".rv-text").forEach(t=>{
+    if(t.scrollHeight<=t.clientHeight+1)return;
+    const m=el("button","rv-more","Leer más");m.type="button";
+    m.onclick=()=>{m.textContent=t.classList.toggle("open")?"Leer menos":"Leer más"};
+    t.after(m);
+   });
   }catch(e){console.error("Reseñas:",e)}
  };
  const s=document.createElement("script");
