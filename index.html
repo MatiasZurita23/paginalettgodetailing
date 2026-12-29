@@ -256,6 +256,15 @@ footer a:hover{color:var(--c)}
   </div>
 </section>
 
+<section id="resenas" hidden>
+  <div class="wrap">
+    <h2>Lo que dicen nuestros clientes</h2>
+    <p class="sub" id="r-sum"></p>
+    <div class="track" id="r-list"></div>
+    <p class="sub" style="margin:18px 0 0">Reseñas de <span translate="no">Google Maps</span>, ordenadas por relevancia. <span id="r-attr"></span></p>
+  </div>
+</section>
+
 <section id="contacto" style="background:#050505">
   <div class="wrap contact">
     <div>
@@ -374,6 +383,38 @@ const mb=document.getElementById("menu"),nv=document.getElementById("nav");
 mb.onclick=()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)};
 nv.querySelectorAll("a").forEach(a=>a.onclick=()=>{nv.classList.remove("open");mb.setAttribute("aria-expanded",false)});
 document.getElementById("y").textContent=new Date().getFullYear();
+</script>
+<script>
+/* ===== RESEÑAS DE GOOGLE: completa estos dos datos ===== */
+const G_KEY="TU_API_KEY", PLACE_ID="TU_PLACE_ID";
+(()=>{
+ if(G_KEY.startsWith("TU_")||PLACE_ID.startsWith("TU_"))return;
+ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+ const link=(x,u)=>{const a=el("a","quote",x);a.href=u;a.target="_blank";a.rel="noopener";return a};
+ window.cargarResenas=async()=>{
+  try{
+   const {Place}=await google.maps.importLibrary("places");
+   const p=new Place({id:PLACE_ID,requestedLanguage:"es"});
+   await p.fetchFields({fields:["rating","userRatingCount","reviews","googleMapsURI"]});
+   if(!p.reviews||!p.reviews.length)return;
+   const sum=document.getElementById("r-sum");
+   sum.textContent=`★ ${p.rating} de 5 (${p.userRatingCount} reseñas) `;
+   sum.append(link("Ver todas en Google Maps",p.googleMapsURI));
+   p.reviews.forEach(r=>{
+    const c=el("article","card"),a=r.authorAttribution;
+    if(a.photoURI){const i=el("img");i.src=a.photoURI;i.alt="";i.width=i.height=40;i.style.borderRadius="50%";i.referrerPolicy="no-referrer";c.append(i)}
+    const n=el("h3");n.append(a.uri?link(a.displayName,a.uri):a.displayName);
+    c.append(n,el("p","price","★".repeat(Math.round(r.rating))+" · "+(r.relativePublishTimeDescription||"")),el("p","",r.text||""));
+    document.getElementById("r-list").append(c);
+   });
+   (p.attributions||[]).forEach(t=>document.getElementById("r-attr").append(t.provider+" "));
+   document.getElementById("resenas").hidden=false;
+  }catch(e){console.error("Reseñas:",e)}
+ };
+ const s=document.createElement("script");
+ s.src=`https://maps.googleapis.com/maps/api/js?key=${G_KEY}&loading=async&callback=cargarResenas`;
+ document.head.append(s);
+})();
 </script>
 </body>
 </html>
